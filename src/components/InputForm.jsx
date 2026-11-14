@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react'
 import motorModels from '../data/motorModels.json'
 
-export default function InputForm({ onSubmit }) {
+export default function InputForm({ onSubmit, submitText = 'Cek Kebutuhan Servis' }) {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedModel, setSelectedModel] = useState(null)
   const [km, setKm] = useState('')
@@ -220,9 +220,9 @@ export default function InputForm({ onSubmit }) {
       {/* Submit Button - Confident and Final CTA */}
       <button
         type="submit"
-        className="w-full btn-primary tracking-wide transform active:scale-[0.98] transition-all"
+        className="w-full btn-primary tracking-wide transform active:scale-[0.98] transition-all cursor-pointer"
       >
-        Cek Kebutuhan Servis
+        {submitText}
       </button>
     </form>
   )

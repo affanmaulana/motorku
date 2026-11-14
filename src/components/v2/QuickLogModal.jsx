@@ -1,0 +1,235 @@
+import { useState, useEffect } from 'react';
+
+export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicleKm, onSave, onDelete }) {
+  const isEditing = Boolean(taskInfo?.isEdit);
+  const [km, setKm] = useState(currentVehicleKm || 0);
+  const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [showDetails, setShowDetails] = useState(false);
+  const [workshop, setWorkshop] = useState('');
+  const [notes, setNotes] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (isOpen && taskInfo) {
+      if (taskInfo.isEdit) {
+        // Mode Edit Catatan
+        setKm(taskInfo.km ? Number(taskInfo.km).toLocaleString('id-ID') : '');
+        setDate(taskInfo.date || new Date().toISOString().split('T')[0]);
+        setWorkshop(taskInfo.workshop || '');
+        setNotes(taskInfo.notes || '');
+        setShowDetails(Boolean(taskInfo.workshop || taskInfo.notes));
+      } else {
+        // Mode Tambah Catatan Cepat
+        const formatted = currentVehicleKm ? Number(currentVehicleKm).toLocaleString('id-ID') : '';
+        setKm(formatted);
+        setDate(new Date().toISOString().split('T')[0]);
+        setShowDetails(false);
+        setWorkshop('');
+        setNotes('');
+      }
+      setIsSubmitting(false);
+    }
+  }, [isOpen, taskInfo, currentVehicleKm]);
+
+  const handleKmChange = (e) => {
+    const rawVal = e.target.value.replace(/\D/g, '');
+    if (!rawVal) {
+      setKm('');
+      return;
+    }
+    setKm(Number(rawVal).toLocaleString('id-ID'));
+  };
+
+  if (!isOpen || !taskInfo) return null;
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    setIsSubmitting(true);
+    const rawKm = typeof km === 'string' ? km.replace(/\./g, '') : km;
+    await onSave({
+      id: taskInfo.id,
+      isEdit: taskInfo.isEdit,
+      taskId: taskInfo.taskId,
+      taskName: taskInfo.taskName,
+      category: taskInfo.category || (taskInfo.taskId === 'general_service' ? 'general' : 'fluids'),
+      km: Number(rawKm) || currentVehicleKm,
+      date,
+      workshop,
+      notes
+    });
+    setIsSubmitting(false);
+    onClose();
+  };
+
+  const handleDelete = async () => {
+    if (!taskInfo?.id || !onDelete) return;
+    if (window.confirm(`Hapus catatan servis "${taskInfo.taskName}"?`)) {
+      await onDelete(taskInfo.id);
+      onClose();
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+      {/* Click outside to close */}
+      <div className="fixed inset-0" onClick={onClose} />
+
+      {/* Drawer Card */}
+      <div 
+        className="relative w-full max-w-md bg-canvas border border-hairline rounded-t-2xl sm:rounded-xl shadow-2xl p-5 z-10 animate-fade-in-up"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* Drawer Drag Bar (Mobile) */}
+        <div className="w-10 h-1 bg-hairline rounded-full mx-auto mb-4 sm:hidden" />
+
+        {/* Header */}
+        <div className="flex items-start justify-between mb-4">
+          <div>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-muted">
+              {isEditing ? 'Edit Riwayat Servis' : 'Catat Riwayat Servis'}
+            </span>
+            <h3 className="text-title-md font-semibold text-ink font-display mt-0.5">
+              {taskInfo.taskName}
+            </h3>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-muted hover:text-ink hover:bg-surface-soft transition-colors cursor-pointer"
+            aria-label="Tutup"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+          </button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* Odometer Field */}
+          <div>
+            <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
+              Odometer Servis (KM)
+            </label>
+            <div className="relative">
+              <input
+                type="text"
+                inputMode="numeric"
+                value={km}
+                onChange={handleKmChange}
+                className="text-input px-4 pr-12 font-sans"
+                placeholder="Contoh: 12.000"
+              />
+              <span className="absolute inset-y-0 right-0 pr-4 flex items-center text-caption text-muted font-bold pointer-events-none">
+                KM
+              </span>
+            </div>
+            <p className="text-[11px] text-muted mt-1">Otomatis terisi odometer motormu saat ini.</p>
+          </div>
+
+          {/* Date Field */}
+          <div>
+            <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
+              Tanggal Dilakukan
+            </label>
+            <input
+              type="date"
+              value={date}
+              onChange={(e) => setDate(e.target.value)}
+              required
+              className="text-input font-sans"
+            />
+          </div>
+
+          {/* Progressive Disclosure (Accordion for optional fields) */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={() => setShowDetails(prev => !prev)}
+              className="text-xs font-medium text-muted hover:text-ink flex items-center gap-1.5 cursor-pointer py-1"
+            >
+              <svg 
+                xmlns="http://www.w3.org/2000/svg" 
+                className={`w-3.5 h-3.5 transition-transform duration-200 ${showDetails ? 'rotate-90' : ''}`} 
+                viewBox="0 0 24 24" 
+                fill="none" 
+                stroke="currentColor" 
+                strokeWidth="2.5" 
+                strokeLinecap="round" 
+                strokeLinejoin="round"
+              >
+                <path d="m9 18 6-6-6-6"/>
+              </svg>
+              <span>{showDetails ? 'Sembunyikan catatan tambahan' : '+ Tambah bengkel & catatan (opsional)'}</span>
+            </button>
+
+            {showDetails && (
+              <div className="mt-3 space-y-3 pt-2 border-t border-hairline animate-fade-in">
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">
+                    Nama Bengkel / Tempat Servis
+                  </label>
+                  <input
+                    type="text"
+                    value={workshop}
+                    onChange={(e) => setWorkshop(e.target.value)}
+                    placeholder="Contoh: AHASS Setia Budi / Servis Mandiri"
+                    className="text-input font-sans"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-muted uppercase tracking-wider mb-1">
+                    Catatan Khusus / Merek Sparepart
+                  </label>
+                  <input
+                    type="text"
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="Contoh: MPX2 10W-30 (650 ml) / baut aman"
+                    className="text-input font-sans"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="pt-2 space-y-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-1/3 btn-secondary h-12 rounded-lg font-medium text-sm cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1 btn-primary h-12 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] transition-all"
+              >
+                {isSubmitting ? 'Menyimpan...' : (isEditing ? 'Simpan Perubahan' : 'Simpan ke Buku Servis')}
+              </button>
+            </div>
+
+            {/* Tombol Hapus khusus saat Edit */}
+            {isEditing && (
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="w-full py-2.5 text-xs font-semibold text-signature-coral hover:bg-signature-coral/5 rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/>
+                </svg>
+                <span>Hapus Catatan Ini</span>
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

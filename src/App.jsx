@@ -1,9 +1,11 @@
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, Link } from 'react-router-dom'
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { Analytics } from '@vercel/analytics/react'
+import { ServiceHistoryProvider } from './context/ServiceHistoryContext'
 
 const Home = lazy(() => import('./pages/Home'))
 const MotorDetail = lazy(() => import('./pages/MotorDetail'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
 
 function App() {
   const [theme, setTheme] = useState(() => {
@@ -24,11 +26,12 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col transition-colors duration-300 bg-canvas text-body">
+    <ServiceHistoryProvider>
+      <div className="min-h-screen flex flex-col transition-colors duration-300 bg-canvas text-body">
       {/* Header - 64px tall editorial nav */}
       <header className="glass sticky top-0 z-50 h-[64px] flex items-center">
         <div className="w-full max-w-lg mx-auto px-lg flex items-center justify-between">
-          <div className="flex items-center gap-sm">
+          <Link to="/" className="flex items-center gap-sm cursor-pointer hover:opacity-90 transition-opacity">
             {/* Logo Icon - Premium brand identity, aligned with favicon.svg */}
             <div className="w-9 h-9 rounded-md bg-black flex items-center justify-center shadow-sm p-[3px]">
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 392" fill="none" className="w-full h-full">
@@ -52,7 +55,7 @@ function App() {
               </h1>
               <p className="text-[9px] font-bold uppercase tracking-widest text-muted mt-0.5">PANDUAN SERVIS MOTOR</p>
             </div>
-          </div>
+          </Link>
 
           {/* Theme Toggle Button - Circular Icon Style */}
           <button 
@@ -84,6 +87,7 @@ function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/detail" element={<MotorDetail />} />
+            <Route path="/dashboard" element={<Dashboard />} />
           </Routes>
         </Suspense>
       </main>
@@ -99,8 +103,9 @@ function App() {
           </p>
         </div>
       </footer>
-      <Analytics />
-    </div>
+        <Analytics />
+      </div>
+    </ServiceHistoryProvider>
   )
 }
 

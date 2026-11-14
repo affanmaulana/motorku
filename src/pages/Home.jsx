@@ -1,5 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import InputForm from '../components/InputForm'
+import DashboardGatewayBanner from '../components/v2/DashboardGatewayBanner'
+import FormCard from '../components/FormCard'
 
 export default function Home() {
   const navigate = useNavigate()
@@ -29,9 +31,15 @@ export default function Home() {
       </div>
 
       {/* Form Card - Editorial Content Card Style */}
-      <div className="bg-canvas border border-hairline rounded-md p-lg sm:p-xl shadow-sm animate-fade-in-up" style={{ animationDelay: '0.15s', opacity: 0 }}>
+      <FormCard style={{ animationDelay: '0.15s', opacity: 0 }}>
         <InputForm onSubmit={handleSubmit} />
+      </FormCard>
+
+      {/* Gateway Invitation Card to V2 Dashboard (Outside Form Card) */}
+      <div className="animate-fade-in-up" style={{ animationDelay: '0.25s', opacity: 0 }}>
+        <DashboardGatewayBanner />
       </div>
     </div>
   )
 }
+
