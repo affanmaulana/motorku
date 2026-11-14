@@ -1,4 +1,4 @@
-import { calculateComponentHealth } from '../../utils/healthCalculator';
+import { calculateDualMetricWear } from '../../utils/wearEngine';
 
 export default function ComponentHealthCard({ 
   pillarKey, 
@@ -10,7 +10,7 @@ export default function ComponentHealthCard({
   vehicleInfo, 
   onLogClick 
 }) {
-  const health = calculateComponentHealth(pillarKey, currentKm, healthData, vehicleInfo);
+  const health = calculateDualMetricWear(pillarKey, currentKm, healthData, vehicleInfo);
 
   // Status Badge styles
   const getBadgeStyle = () => {
@@ -41,6 +41,22 @@ export default function ComponentHealthCard({
 
   const isApplicable = health.status !== 'not_applicable';
 
+  const formatLastRecorded = () => {
+    const parts = [];
+    if (healthData?.lastReplacedKm) {
+      parts.push(`${Number(healthData.lastReplacedKm).toLocaleString('id-ID')} KM`);
+    }
+    if (healthData?.lastReplacedDate) {
+      try {
+        const d = new Date(healthData.lastReplacedDate);
+        parts.push(d.toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }));
+      } catch {
+        // ignore
+      }
+    }
+    return parts.length > 0 ? parts.join(' • ') : '-';
+  };
+
   return (
     <div className="flex flex-col gap-2.5">
       {/* Title & Status Badge Header */}
@@ -68,12 +84,14 @@ export default function ComponentHealthCard({
           </div>
           <div className="flex items-center justify-between text-[11px] text-muted font-medium">
             <span>
-              Terakhir: {healthData?.lastReplacedKm ? `${healthData.lastReplacedKm.toLocaleString('id-ID')} KM` : '-'}
+              Terakhir: {formatLastRecorded()}
             </span>
             <span>
-              {health.remainingKm > 0 
-                ? `Sisa ${health.remainingKm.toLocaleString('id-ID')} KM` 
-                : `Jatuh tempo`}
+              {health.status === 'overdue' 
+                ? 'Jatuh tempo'
+                : health.isTimeDominant && health.remainingDays !== null
+                ? `Sisa ${health.remainingDays} hari`
+                : `Sisa ${health.remainingKm.toLocaleString('id-ID')} KM`}
             </span>
           </div>
         </div>

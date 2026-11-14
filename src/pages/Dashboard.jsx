@@ -5,6 +5,12 @@ import InputForm from '../components/InputForm';
 import HealthSection from '../components/v2/HealthSection';
 import ServiceLedger from '../components/v2/ServiceLedger';
 import QuickLogModal from '../components/v2/QuickLogModal';
+import SmartBundleCard from '../components/v2/SmartBundleCard';
+import PredictiveTimeline from '../components/v2/PredictiveTimeline';
+import OdometerAnomalyModal from '../components/v2/OdometerAnomalyModal';
+import RetroactiveWizardModal from '../components/v2/RetroactiveWizardModal';
+import { validateOdometerChange } from '../utils/odometerValidator';
+import { projectServiceTimeline, evaluateSmartBundling } from '../utils/predictiveEngine';
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -14,6 +20,11 @@ export default function Dashboard() {
   const [activeTaskForLog, setActiveTaskForLog] = useState(null);
   const [isEditKmOpen, setIsEditKmOpen] = useState(false);
   const [newKmInput, setNewKmInput] = useState('');
+  
+  // Phase 2 State
+  const [anomalyValidation, setAnomalyValidation] = useState(null);
+  const [pendingKmToSave, setPendingKmToSave] = useState(null);
+  const [isWizardOpen, setIsWizardOpen] = useState(false);
 
   const handleSaveLog = async (logData) => {
     if (logData.isEdit && logData.id) {
@@ -42,14 +53,46 @@ export default function Dashboard() {
       type,
       km
     });
+    // Open retroactive baseline setup right after vehicle setup
+    setIsWizardOpen(true);
   };
 
   const handleUpdateKmSubmit = async (e) => {
     e.preventDefault();
-    if (!newKmInput) return;
+    if (!newKmInput || !vehicle) return;
     const rawKm = typeof newKmInput === 'string' ? newKmInput.replace(/\./g, '') : newKmInput;
-    await updateOdometer(Number(rawKm));
+    const nextKm = Number(rawKm);
+
+    // Validate odometer anomaly (drop / spike)
+    const validation = validateOdometerChange(vehicle.currentKm, nextKm, vehicle.lastOdometerUpdate);
+    if (validation.type === 'drop' || validation.type === 'spike') {
+      setPendingKmToSave(nextKm);
+      setAnomalyValidation(validation);
+      return;
+    }
+
+    await updateOdometer(nextKm);
     setIsEditKmOpen(false);
+  };
+
+  const handleConfirmAnomaly = async () => {
+    if (pendingKmToSave !== null) {
+      await updateOdometer(pendingKmToSave);
+      setPendingKmToSave(null);
+    }
+    setAnomalyValidation(null);
+    setIsEditKmOpen(false);
+  };
+
+  const handleCancelAnomaly = () => {
+    setPendingKmToSave(null);
+    setAnomalyValidation(null);
+  };
+
+  const handleSaveBaselineLogs = async (records) => {
+    for (const record of records) {
+      await addServiceLog(record);
+    }
   };
 
   const handleEditKmChange = (e) => {
@@ -213,6 +256,32 @@ export default function Dashboard() {
         onLogClick={(taskInfo) => setActiveTaskForLog(taskInfo)}
       />
 
+      {/* Smart Service Bundling Card (Phase 2) */}
+      {(() => {
+        const bundle = evaluateSmartBundling(vehicle);
+        return bundle ? (
+          <SmartBundleCard
+            bundleData={bundle}
+            onActionClick={(task) => setActiveTaskForLog({
+              taskId: task.key,
+              taskName: task.name,
+              category: task.key === 'general_service' ? 'general' : 'fluids'
+            })}
+          />
+        ) : null;
+      })()}
+
+      {/* Predictive Calendar Timeline (Phase 2) */}
+      {(() => {
+        const projections = projectServiceTimeline(vehicle);
+        return projections.length > 0 ? (
+          <PredictiveTimeline
+            projections={projections}
+            onLogClick={(taskInfo) => setActiveTaskForLog(taskInfo)}
+          />
+        ) : null;
+      })()}
+
       {/* Chronological Service Ledger */}
       <ServiceLedger
         logs={vehicle.serviceLogs || []}
@@ -227,6 +296,22 @@ export default function Dashboard() {
         currentVehicleKm={vehicle.currentKm}
         onSave={handleSaveLog}
         onDelete={deleteServiceLog}
+      />
+
+      {/* Odometer Anomaly Modal (Typo / Gap Confirmation) */}
+      <OdometerAnomalyModal
+        isOpen={Boolean(anomalyValidation)}
+        validationData={anomalyValidation}
+        onConfirm={handleConfirmAnomaly}
+        onCancel={handleCancelAnomaly}
+      />
+
+      {/* Retroactive Onboarding Wizard Modal */}
+      <RetroactiveWizardModal
+        isOpen={isWizardOpen}
+        onClose={() => setIsWizardOpen(false)}
+        vehicle={vehicle}
+        onSaveBaseline={handleSaveBaselineLogs}
       />
     </div>
   );
