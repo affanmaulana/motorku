@@ -78,128 +78,93 @@ export default function RetroactiveWizardModal({
       <div className="fixed inset-0" onClick={onClose} />
 
       <div 
-        className="relative w-full max-w-md bg-canvas border border-hairline rounded-xl shadow-2xl p-5 z-10 animate-fade-in-up"
+        className="relative w-full max-w-md bg-canvas border border-hairline rounded-md shadow-2xl p-5 z-10 animate-fade-in-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-signature-coral">
-              Setup Awal Cepat
-            </span>
-            <h3 className="text-title-sm font-semibold text-ink font-display mt-0.5 leading-tight">
-              Kapan Terakhir Kali Servis?
-            </h3>
-          </div>
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-hairline">
+          <h3 className="text-title-md font-semibold text-ink font-display">
+            Kapan Terakhir Kali Servis?
+          </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full border border-hairline flex items-center justify-center text-muted hover:text-ink cursor-pointer"
+            className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-muted hover:text-ink hover:bg-surface-soft transition-colors cursor-pointer"
+            aria-label="Tutup"
           >
-            ✕
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
           </button>
         </div>
 
-        <p className="text-xs text-muted leading-relaxed mb-4">
-          Pilih perkiraan untuk memudahkan penghitungan umur oli dan kalender servis pertamamu:
-        </p>
-
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Oli Mesin Question */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-ink">
-              1. Terakhir Ganti Oli Mesin:
+          <div className="space-y-2">
+            <label className="block text-caption font-semibold text-ink">
+              Terakhir Ganti Oli Mesin
             </label>
             <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setEngineOilTiming('just_now')}
-                className={`p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-colors ${
-                  engineOilTiming === 'just_now'
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Baru saja
-              </button>
-              <button
-                type="button"
-                onClick={() => setEngineOilTiming('one_month')}
-                className={`p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-colors ${
-                  engineOilTiming === 'one_month'
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                ~1 bulan lalu
-              </button>
-              <button
-                type="button"
-                onClick={() => setEngineOilTiming('unknown')}
-                className={`p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-colors ${
-                  engineOilTiming === 'unknown'
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Lupa / Belum
-              </button>
+              {[
+                { label: 'Baru saja', value: 'just_now' },
+                { label: '~1 bulan lalu', value: 'one_month' },
+                { label: 'Lupa / Belum', value: 'unknown' }
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setEngineOilTiming(opt.value)}
+                  className={`h-[38px] px-2 rounded-sm border text-xs text-center cursor-pointer transition-colors ${
+                    engineOilTiming === opt.value
+                      ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
+                      : 'border-hairline bg-surface-soft text-muted hover:text-ink'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Servis Rutin Question */}
-          <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-ink">
-              2. Terakhir Servis Rutin / CVT:
+          <div className="space-y-2">
+            <label className="block text-caption font-semibold text-ink">
+              Terakhir Servis Rutin / CVT
             </label>
             <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setGeneralTiming('just_now')}
-                className={`p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-colors ${
-                  generalTiming === 'just_now'
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Baru saja
-              </button>
-              <button
-                type="button"
-                onClick={() => setGeneralTiming('two_months')}
-                className={`p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-colors ${
-                  generalTiming === 'two_months'
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                ~2 bulan lalu
-              </button>
-              <button
-                type="button"
-                onClick={() => setGeneralTiming('unknown')}
-                className={`p-2.5 rounded-lg border text-xs text-left cursor-pointer transition-colors ${
-                  generalTiming === 'unknown'
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Lupa / Belum
-              </button>
+              {[
+                { label: 'Baru saja', value: 'just_now' },
+                { label: '~2 bulan lalu', value: 'two_months' },
+                { label: 'Lupa / Belum', value: 'unknown' }
+              ].map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setGeneralTiming(opt.value)}
+                  className={`h-[38px] px-2 rounded-sm border text-xs text-center cursor-pointer transition-colors ${
+                    generalTiming === opt.value
+                      ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
+                      : 'border-hairline bg-surface-soft text-muted hover:text-ink'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
           </div>
 
           {/* Action Button */}
-          <div className="pt-2 flex items-center gap-2">
+          <div className="pt-3 border-t border-hairline flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="w-1/3 btn-secondary h-11 rounded-lg text-xs font-medium cursor-pointer"
+              className="w-1/3 btn-secondary"
             >
               Lewati
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="flex-1 btn-primary h-11 rounded-lg text-xs font-semibold cursor-pointer"
+              className="flex-1 btn-primary"
             >
               {isSubmitting ? 'Menyimpan...' : 'Terapkan Estimasi'}
             </button>
