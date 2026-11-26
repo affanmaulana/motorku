@@ -101,12 +101,12 @@
 
   /* Button Primary - Confident and Final (from design.md) */
   .btn-primary {
-    @apply bg-primary text-on-primary font-sans text-button py-4 px-6 rounded-lg inline-block text-center transition-colors hover:bg-primary-active active:bg-primary-active font-semibold cursor-pointer shadow-sm;
+    @apply bg-primary text-on-primary font-sans text-caption h-[44px] py-0 px-5 rounded-sm inline-flex items-center justify-center text-center transition-colors hover:bg-primary-active active:bg-primary-active font-semibold cursor-pointer shadow-sm;
   }
 
   /* Button Secondary - Hairline Outline (from design.md) */
   .btn-secondary {
-    @apply bg-canvas text-ink font-sans text-button border border-hairline py-4 px-6 rounded-lg inline-block text-center transition-colors hover:bg-surface-soft active:bg-surface-strong font-semibold cursor-pointer shadow-sm;
+    @apply bg-canvas text-ink font-sans text-caption border border-hairline h-[44px] py-0 px-5 rounded-sm inline-flex items-center justify-center text-center transition-colors hover:bg-surface-soft active:bg-surface-strong font-medium cursor-pointer shadow-sm;
   }
 
   /* Button Secondary on Dark Surfaces */

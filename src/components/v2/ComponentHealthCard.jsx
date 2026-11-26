@@ -99,19 +99,16 @@ export default function ComponentHealthCard({
 
       {/* Action Trigger */}
       {isApplicable && (
-        <div className="flex justify-end pt-0.5">
+        <div className="pt-0.5">
           <button
             onClick={() => onLogClick({ 
               taskId: pillarKey, 
               taskName: title, 
               category: pillarKey === 'general_service' ? 'general' : 'fluids' 
             })}
-            className="text-xs font-semibold text-link hover:underline inline-flex items-center gap-1 cursor-pointer py-1"
+            className="w-full btn-primary h-[40px] py-0 flex items-center justify-center rounded-sm text-xs font-semibold cursor-pointer"
           >
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 5v14M5 12h14"/>
-            </svg>
-            <span>{health.status === 'unknown' ? 'Catat Servis Terakhir' : 'Sudah Ganti / Servis'}</span>
+            {health.status === 'unknown' ? 'Catat Servis Terakhir' : 'Sudah Ganti / Servis'}
           </button>
         </div>
       )}

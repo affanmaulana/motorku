@@ -201,14 +201,14 @@ export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicl
               <button
                 type="button"
                 onClick={onClose}
-                className="w-1/3 btn-secondary h-12 rounded-lg font-medium text-sm cursor-pointer"
+                className="w-1/3 btn-secondary h-[44px] py-0 flex items-center justify-center rounded-sm text-caption font-medium cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="flex-1 btn-primary h-12 rounded-lg font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-[0.98] transition-all"
+                className="flex-1 btn-primary h-[44px] py-0 flex items-center justify-center rounded-sm text-caption font-semibold cursor-pointer"
               >
                 {isSubmitting ? 'Menyimpan...' : (isEditing ? 'Simpan Perubahan' : 'Simpan ke Buku Servis')}
               </button>

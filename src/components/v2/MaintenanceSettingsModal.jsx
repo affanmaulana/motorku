@@ -4,21 +4,41 @@ export default function MaintenanceSettingsModal({
   isOpen,
   onClose,
   vehicle,
-  onSave
+  onSave,
+  onResetVehicle
 }) {
-  const [dailyKm, setDailyKm] = useState(25);
-  const [engineOilKm, setEngineOilKm] = useState(2000);
-  const [generalServiceKm, setGeneralServiceKm] = useState(4000);
-  const [transOilKm, setTransOilKm] = useState(8000);
+  const [dailyKm, setDailyKm] = useState('25');
+  const [engineOilKm, setEngineOilKm] = useState('2.000');
+  const [generalServiceKm, setGeneralServiceKm] = useState('4.000');
+  const [transOilKm, setTransOilKm] = useState('8.000');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const formatKm = (val) => {
+    const num = Number(val);
+    return num ? num.toLocaleString('id-ID') : '';
+  };
+
+  const parseKm = (val) => {
+    if (typeof val === 'number') return val;
+    return Number(String(val).replace(/\D/g, '')) || 0;
+  };
+
+  const handleKmInput = (setter) => (e) => {
+    const rawVal = e.target.value.replace(/\D/g, '');
+    if (!rawVal) {
+      setter('');
+      return;
+    }
+    setter(Number(rawVal).toLocaleString('id-ID'));
+  };
 
   useEffect(() => {
     if (isOpen && vehicle) {
-      setDailyKm(vehicle.customDailyKm || 25);
+      setDailyKm(formatKm(vehicle.customDailyKm || 25));
       const hs = vehicle.healthStatus || {};
-      setEngineOilKm(hs.engine_oil?.intervalKm || 2000);
-      setGeneralServiceKm(hs.general_service?.intervalKm || 4000);
-      setTransOilKm(hs.transmission_oil?.intervalKm || 8000);
+      setEngineOilKm(formatKm(hs.engine_oil?.intervalKm || 2000));
+      setGeneralServiceKm(formatKm(hs.general_service?.intervalKm || 4000));
+      setTransOilKm(formatKm(hs.transmission_oil?.intervalKm || 8000));
       setIsSubmitting(false);
     }
   }, [isOpen, vehicle]);
@@ -26,6 +46,7 @@ export default function MaintenanceSettingsModal({
   if (!isOpen || !vehicle) return null;
 
   const isMatic = vehicle.motorType !== 'manual';
+  const currentDailyNum = parseKm(dailyKm);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -33,11 +54,11 @@ export default function MaintenanceSettingsModal({
 
     setIsSubmitting(true);
     await onSave({
-      customDailyKm: Number(dailyKm) || 25,
+      customDailyKm: parseKm(dailyKm) || 25,
       intervals: {
-        engine_oil: Number(engineOilKm) || 2000,
-        general_service: Number(generalServiceKm) || 4000,
-        ...(isMatic ? { transmission_oil: Number(transOilKm) || 8000 } : {})
+        engine_oil: parseKm(engineOilKm) || 2000,
+        general_service: parseKm(generalServiceKm) || 4000,
+        ...(isMatic ? { transmission_oil: parseKm(transOilKm) || 8000 } : {})
       }
     });
     setIsSubmitting(false);
@@ -45,164 +66,126 @@ export default function MaintenanceSettingsModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div 
-        className="relative w-full max-w-md bg-canvas border border-hairline rounded-xl shadow-2xl p-5 z-10 animate-fade-in-up"
+      <div
+        className="relative w-full max-w-md bg-canvas border border-hairline rounded-t-md sm:rounded-md shadow-2xl p-5 z-10 animate-fade-in-up"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between mb-3 border-b border-hairline pb-3">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-signature-coral">
-              Preferensi Motor
-            </span>
-            <h3 className="text-title-sm font-semibold text-ink font-display mt-0.5 leading-tight">
-              Atur Target KM & Ritme Harian
-            </h3>
-          </div>
+        {/* Header */}
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-hairline">
+          <h3 className="text-title-md font-semibold text-ink font-display">
+            Pengaturan
+          </h3>
           <button
+            type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-full border border-hairline flex items-center justify-center text-muted hover:text-ink cursor-pointer"
+            className="w-8 h-8 rounded-full border border-hairline flex items-center justify-center text-muted hover:text-ink hover:bg-surface-soft transition-colors cursor-pointer"
+            aria-label="Tutup"
           >
-            ✕
+            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          {/* Bagian 1: Penggunaan Rata-rata Harian */}
+          {/* 1. Rata-rata Pemakaian Harian */}
           <div className="space-y-2">
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                1. Rata-rata Pemakaian Harian
-              </label>
-              <p className="text-[11px] text-muted">
-                Menentukan presisi proyeksi tanggal di kalender & pengingat .ics.
-              </p>
-            </div>
+            <label className="block text-caption font-semibold text-ink">
+              Rata-rata Pemakaian Harian
+            </label>
 
             <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setDailyKm(10)}
-                className={`p-2 rounded-lg border text-xs text-center cursor-pointer transition-colors ${
-                  dailyKm === 10
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Santai (10 KM)
-              </button>
-              <button
-                type="button"
-                onClick={() => setDailyKm(25)}
-                className={`p-2 rounded-lg border text-xs text-center cursor-pointer transition-colors ${
-                  dailyKm === 25
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Normal (25 KM)
-              </button>
-              <button
-                type="button"
-                onClick={() => setDailyKm(50)}
-                className={`p-2 rounded-lg border text-xs text-center cursor-pointer transition-colors ${
-                  dailyKm === 50
-                    ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
-                    : 'border-hairline bg-surface-soft text-muted hover:text-ink'
-                }`}
-              >
-                Tinggi (50 KM)
-              </button>
+              {[
+                { label: 'Santai (10 KM)', value: 10 },
+                { label: 'Normal (25 KM)', value: 25 },
+                { label: 'Tinggi (50 KM)', value: 50 }
+              ].map((preset) => (
+                <button
+                  key={preset.value}
+                  type="button"
+                  onClick={() => setDailyKm(formatKm(preset.value))}
+                  className={`h-[38px] px-2 rounded-sm border text-xs text-center cursor-pointer transition-colors ${
+                    currentDailyNum === preset.value
+                      ? 'border-signature-coral bg-signature-coral/5 text-signature-coral font-semibold'
+                      : 'border-hairline bg-surface-soft text-muted hover:text-ink'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
 
             <div className="relative">
               <input
-                type="number"
-                min="1"
-                max="300"
+                type="text"
+                inputMode="numeric"
                 value={dailyKm}
-                onChange={(e) => setDailyKm(e.target.value)}
-                placeholder="Atau ketik sendiri"
-                className="text-input px-3 pr-16 text-xs font-sans h-10"
+                onChange={handleKmInput(setDailyKm)}
+                placeholder="25"
+                className="text-input px-4 pr-20 font-sans"
               />
-              <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-[11px] text-muted font-bold pointer-events-none">
+              <span className="absolute inset-y-0 right-0 pr-4 flex items-center text-caption text-muted font-bold pointer-events-none">
                 KM / hari
               </span>
             </div>
           </div>
 
-          {/* Bagian 2: Target KM Interval Servis */}
-          <div className="space-y-3 pt-2 border-t border-hairline">
-            <div>
-              <label className="block text-xs font-semibold text-ink">
-                2. Target Interval Servis Komponen
-              </label>
-              <p className="text-[11px] text-muted">
-                Sesuaikan jika kamu memakai oli full-synthetic atau servis lebih cepat.
-              </p>
-            </div>
+          {/* 2. Target Interval Servis */}
+          <div className="space-y-3 pt-3 border-t border-hairline">
+            <label className="block text-caption font-semibold text-ink">
+              Target Interval Servis
+            </label>
 
-            {/* Oli Mesin Interval */}
+            {/* Oli Mesin */}
             <div className="flex items-center justify-between gap-3">
-              <div className="flex-1">
-                <span className="text-xs font-medium text-ink block">Oli Mesin</span>
-                <span className="text-[10px] text-muted">Bawaan: 2.000 KM</span>
-              </div>
-              <div className="relative w-32">
+              <span className="text-body-md text-ink flex-1">Oli Mesin</span>
+              <div className="relative w-36">
                 <input
-                  type="number"
-                  min="500"
-                  step="500"
+                  type="text"
+                  inputMode="numeric"
                   value={engineOilKm}
-                  onChange={(e) => setEngineOilKm(e.target.value)}
-                  className="text-input px-2 pr-8 text-xs font-sans h-9 text-right"
+                  onChange={handleKmInput(setEngineOilKm)}
+                  className="text-input px-3 pr-10 font-sans text-right"
                 />
-                <span className="absolute inset-y-0 right-0 pr-2 flex items-center text-[10px] text-muted font-bold pointer-events-none">
+                <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-caption text-muted font-bold pointer-events-none">
                   KM
                 </span>
               </div>
             </div>
 
-            {/* Servis Rutin Interval */}
+            {/* Servis Rutin */}
             <div className="flex items-center justify-between gap-3">
-              <div className="flex-1">
-                <span className="text-xs font-medium text-ink block">Servis Rutin / CVT</span>
-                <span className="text-[10px] text-muted">Bawaan: 4.000 KM</span>
-              </div>
-              <div className="relative w-32">
+              <span className="text-body-md text-ink flex-1">Servis Rutin / CVT</span>
+              <div className="relative w-36">
                 <input
-                  type="number"
-                  min="1000"
-                  step="500"
+                  type="text"
+                  inputMode="numeric"
                   value={generalServiceKm}
-                  onChange={(e) => setGeneralServiceKm(e.target.value)}
-                  className="text-input px-2 pr-8 text-xs font-sans h-9 text-right"
+                  onChange={handleKmInput(setGeneralServiceKm)}
+                  className="text-input px-3 pr-10 font-sans text-right"
                 />
-                <span className="absolute inset-y-0 right-0 pr-2 flex items-center text-[10px] text-muted font-bold pointer-events-none">
+                <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-caption text-muted font-bold pointer-events-none">
                   KM
                 </span>
               </div>
             </div>
 
-            {/* Oli Gardan Interval (Khusus Matic) */}
+            {/* Oli Gardan */}
             {isMatic && (
               <div className="flex items-center justify-between gap-3">
-                <div className="flex-1">
-                  <span className="text-xs font-medium text-ink block">Oli Gardan</span>
-                  <span className="text-[10px] text-muted">Bawaan: 8.000 KM</span>
-                </div>
-                <div className="relative w-32">
+                <span className="text-body-md text-ink flex-1">Oli Gardan</span>
+                <div className="relative w-36">
                   <input
-                    type="number"
-                    min="2000"
-                    step="1000"
+                    type="text"
+                    inputMode="numeric"
                     value={transOilKm}
-                    onChange={(e) => setTransOilKm(e.target.value)}
-                    className="text-input px-2 pr-8 text-xs font-sans h-9 text-right"
+                    onChange={handleKmInput(setTransOilKm)}
+                    className="text-input px-3 pr-10 font-sans text-right"
                   />
-                  <span className="absolute inset-y-0 right-0 pr-2 flex items-center text-[10px] text-muted font-bold pointer-events-none">
+                  <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-caption text-muted font-bold pointer-events-none">
                     KM
                   </span>
                 </div>
@@ -211,21 +194,33 @@ export default function MaintenanceSettingsModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="pt-2 flex items-center gap-2 border-t border-hairline">
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-1/3 btn-secondary h-11 rounded-lg text-xs font-medium cursor-pointer"
-            >
-              Batal
-            </button>
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              className="flex-1 btn-primary h-11 rounded-lg text-xs font-semibold cursor-pointer"
-            >
-              {isSubmitting ? 'Menyimpan...' : 'Simpan Pengaturan'}
-            </button>
+          <div className="pt-3 border-t border-hairline space-y-2">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="w-1/3 btn-secondary h-[44px] py-0 flex items-center justify-center rounded-sm text-caption font-medium cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting}
+                className="flex-1 btn-primary h-[44px] py-0 flex items-center justify-center rounded-sm text-caption font-semibold cursor-pointer"
+              >
+                {isSubmitting ? 'Menyimpan...' : 'Simpan Pengaturan'}
+              </button>
+            </div>
+
+            {onResetVehicle && (
+              <button
+                type="button"
+                onClick={onResetVehicle}
+                className="w-full py-2.5 text-xs font-semibold text-signature-coral hover:bg-signature-coral/5 rounded-sm transition-colors cursor-pointer"
+              >
+                Ganti Motor
+              </button>
+            )}
           </div>
         </form>
       </div>

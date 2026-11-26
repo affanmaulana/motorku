@@ -26,11 +26,8 @@ export default function ServiceLedger({ logs = [], onEditLog }) {
   return (
     <div className="bg-canvas border border-hairline rounded-md p-4 sm:p-5 shadow-sm">
       {/* Header */}
-      <div className="flex items-center justify-between mb-3">
-        <div>
-          <h3 className="text-title-sm font-semibold text-ink font-display">Buku Servis Digital</h3>
-          <p className="text-[11px] text-muted">{logs.length} catatan servis tersimpan di perangkat ini</p>
-        </div>
+      <div className="mb-3">
+        <h3 className="text-title-sm font-semibold text-ink font-display">Buku Servis Digital</h3>
       </div>
 
       {/* Filter Chips */}
