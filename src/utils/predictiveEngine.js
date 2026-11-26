@@ -16,6 +16,11 @@ import { calculateDualMetricWear } from './wearEngine';
 export function estimateDailyOdometerRate(vehicle) {
   if (!vehicle) return 25;
 
+  // Jika user menyetel manual laju harian
+  if (vehicle.customDailyKm && Number(vehicle.customDailyKm) > 0) {
+    return Number(vehicle.customDailyKm);
+  }
+
   const logs = vehicle.serviceLogs || [];
   if (logs.length >= 2) {
     const sorted = [...logs].sort((a, b) => new Date(a.date) - new Date(b.date));

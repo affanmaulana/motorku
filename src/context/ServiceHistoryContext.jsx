@@ -212,6 +212,34 @@ export function ServiceHistoryProvider({ children }) {
     await saveActiveVehicle(updatedVehicle);
   }, [vehicle]);
 
+  // Update vehicle preferences (Custom Daily KM & Component KM Intervals)
+  const updateVehicleSettings = useCallback(async ({ customDailyKm, intervals }) => {
+    if (!vehicle) return;
+
+    const updatedHealthStatus = { ...vehicle.healthStatus };
+
+    if (intervals) {
+      Object.keys(intervals).forEach(key => {
+        if (updatedHealthStatus[key]) {
+          updatedHealthStatus[key] = {
+            ...updatedHealthStatus[key],
+            intervalKm: Number(intervals[key]) || updatedHealthStatus[key].intervalKm
+          };
+        }
+      });
+    }
+
+    const updatedVehicle = {
+      ...vehicle,
+      customDailyKm: customDailyKm ? Number(customDailyKm) : null,
+      healthStatus: updatedHealthStatus
+    };
+
+    setVehicle(updatedVehicle);
+    await saveActiveVehicle(updatedVehicle);
+    return updatedVehicle;
+  }, [vehicle]);
+
   // Clear / reset active vehicle
   const resetVehicle = useCallback(async () => {
     await clearActiveVehicle();
@@ -225,6 +253,7 @@ export function ServiceHistoryProvider({ children }) {
     addServiceLog,
     updateServiceLog,
     updateOdometer,
+    updateVehicleSettings,
     deleteServiceLog,
     resetVehicle
   };

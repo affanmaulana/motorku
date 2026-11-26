@@ -9,12 +9,13 @@ import SmartBundleCard from '../components/v2/SmartBundleCard';
 import PredictiveTimeline from '../components/v2/PredictiveTimeline';
 import OdometerAnomalyModal from '../components/v2/OdometerAnomalyModal';
 import RetroactiveWizardModal from '../components/v2/RetroactiveWizardModal';
+import MaintenanceSettingsModal from '../components/v2/MaintenanceSettingsModal';
 import { validateOdometerChange } from '../utils/odometerValidator';
 import { projectServiceTimeline, evaluateSmartBundling } from '../utils/predictiveEngine';
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { vehicle, isLoading, setupVehicle, addServiceLog, updateServiceLog, updateOdometer, deleteServiceLog, resetVehicle } = useServiceHistory();
+  const { vehicle, isLoading, setupVehicle, addServiceLog, updateServiceLog, updateOdometer, updateVehicleSettings, deleteServiceLog, resetVehicle } = useServiceHistory();
 
   // Modal State
   const [activeTaskForLog, setActiveTaskForLog] = useState(null);
@@ -25,6 +26,7 @@ export default function Dashboard() {
   const [anomalyValidation, setAnomalyValidation] = useState(null);
   const [pendingKmToSave, setPendingKmToSave] = useState(null);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
 
   const handleSaveLog = async (logData) => {
     if (logData.isEdit && logData.id) {
@@ -254,6 +256,7 @@ export default function Dashboard() {
       <HealthSection
         vehicle={vehicle}
         onLogClick={(taskInfo) => setActiveTaskForLog(taskInfo)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
       />
 
       {/* Smart Service Bundling Card (Phase 2) */}
@@ -277,7 +280,7 @@ export default function Dashboard() {
         return projections.length > 0 ? (
           <PredictiveTimeline
             projections={projections}
-            onLogClick={(taskInfo) => setActiveTaskForLog(taskInfo)}
+            onOpenSettings={() => setIsSettingsOpen(true)}
           />
         ) : null;
       })()}
@@ -296,6 +299,14 @@ export default function Dashboard() {
         currentVehicleKm={vehicle.currentKm}
         onSave={handleSaveLog}
         onDelete={deleteServiceLog}
+      />
+
+      {/* Maintenance Preferences Settings Modal (Target KM & Daily Usage) */}
+      <MaintenanceSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        vehicle={vehicle}
+        onSave={updateVehicleSettings}
       />
 
       {/* Odometer Anomaly Modal (Typo / Gap Confirmation) */}
