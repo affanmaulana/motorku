@@ -12,6 +12,7 @@ export default function MaintenanceSettingsModal({
   const [generalServiceKm, setGeneralServiceKm] = useState('4.000');
   const [transOilKm, setTransOilKm] = useState('8.000');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
 
   const formatKm = (val) => {
     const num = Number(val);
@@ -40,6 +41,7 @@ export default function MaintenanceSettingsModal({
       setGeneralServiceKm(formatKm(hs.general_service?.intervalKm || 4000));
       setTransOilKm(formatKm(hs.transmission_oil?.intervalKm || 8000));
       setIsSubmitting(false);
+      setConfirmReset(false);
     }
   }, [isOpen, vehicle]);
 
@@ -213,13 +215,37 @@ export default function MaintenanceSettingsModal({
             </div>
 
             {onResetVehicle && (
-              <button
-                type="button"
-                onClick={onResetVehicle}
-                className="w-full py-2.5 text-xs font-semibold text-signature-coral hover:bg-signature-coral/5 rounded-sm transition-colors cursor-pointer"
-              >
-                Ganti Motor
-              </button>
+              confirmReset ? (
+                <div className="pt-2 space-y-2 animate-fade-in">
+                  <p className="text-xs text-signature-coral font-medium text-center">
+                    Ganti motor di Dashboard? Data riwayat servis motor saat ini akan di-reset.
+                  </p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                      className="flex-1 btn-secondary"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onResetVehicle}
+                      className="flex-1 h-[44px] px-4 rounded-sm bg-signature-coral text-white hover:opacity-90 text-caption font-semibold inline-flex items-center justify-center cursor-pointer transition-opacity"
+                    >
+                      Ya, Ganti Motor
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setConfirmReset(true)}
+                  className="w-full h-[44px] px-4 rounded-sm border border-signature-coral/30 bg-signature-coral/5 text-signature-coral hover:bg-signature-coral/10 text-caption font-semibold inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  Ganti Motor
+                </button>
+              )
             )}
           </div>
         </form>

@@ -306,10 +306,8 @@ export default function Dashboard() {
         vehicle={vehicle}
         onSave={updateVehicleSettings}
         onResetVehicle={() => {
-          if (window.confirm('Ganti motor di Dashboard? Data riwayat servis motor saat ini akan di-reset.')) {
-            setIsSettingsOpen(false);
-            resetVehicle();
-          }
+          setIsSettingsOpen(false);
+          resetVehicle();
         }}
       />
 
