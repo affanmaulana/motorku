@@ -1,14 +1,37 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import serviceData from '../../data/serviceData.json';
 
-export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicleKm, onSave, onDelete }) {
+export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicleKm, vehicleType, onSave, onDelete }) {
   const isEditing = Boolean(taskInfo?.isEdit);
   const [km, setKm] = useState(currentVehicleKm || 0);
   const [date, setDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [showDetails, setShowDetails] = useState(false);
   const [workshop, setWorkshop] = useState('');
   const [notes, setNotes] = useState('');
+  const [checkedItems, setCheckedItems] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const isGeneralService = taskInfo?.taskId === 'general_service';
+
+  const serviceChecklist = useMemo(() => {
+    if (!isGeneralService || !vehicleType) return [];
+    const seen = new Set();
+    const items = [];
+    for (const block of serviceData) {
+      if (!block.model_ids?.includes(vehicleType)) continue;
+      for (const item of [...(block.must_do || []), ...(block.check || [])]) {
+        if (item.only_for && !item.only_for.includes(vehicleType)) continue;
+        if (!item.task || seen.has(item.task)) continue;
+        seen.add(item.task);
+        items.push({
+          task: item.task,
+          interval: item.interval || (item.due_km ? `Tiap ${Number(item.due_km).toLocaleString('id-ID')} KM` : 'Cek Rutin')
+        });
+      }
+    }
+    return items;
+  }, [isGeneralService, vehicleType]);
 
   useEffect(() => {
     if (isOpen && taskInfo) {
@@ -18,6 +41,7 @@ export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicl
         setDate(taskInfo.date || new Date().toISOString().split('T')[0]);
         setWorkshop(taskInfo.workshop || '');
         setNotes(taskInfo.notes || '');
+        setCheckedItems(taskInfo.checkedItems || []);
         setShowDetails(Boolean(taskInfo.workshop || taskInfo.notes));
       } else {
         // Mode Tambah Catatan Cepat
@@ -27,6 +51,7 @@ export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicl
         setShowDetails(false);
         setWorkshop('');
         setNotes('');
+        setCheckedItems([]);
       }
       setIsSubmitting(false);
       setConfirmDelete(false);
@@ -59,7 +84,8 @@ export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicl
       km: Number(rawKm) || currentVehicleKm,
       date,
       workshop,
-      notes
+      notes,
+      ...(isGeneralService ? { checkedItems } : {})
     });
     setIsSubmitting(false);
     onClose();
@@ -142,6 +168,41 @@ export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicl
             />
           </div>
 
+          {/* Checklist Servis Perintilan (khusus Servis Rutin Berkala) */}
+          {isGeneralService && serviceChecklist.length > 0 && (
+            <div>
+              <label className="block text-xs font-semibold text-muted uppercase tracking-wider mb-1.5">
+                Item Servis yang Dikerjakan
+              </label>
+              <div className="max-h-[200px] overflow-y-auto border border-hairline rounded-sm divide-y divide-hairline bg-surface-soft/50">
+                {serviceChecklist.map((item) => {
+                  const isChecked = checkedItems.includes(item.task);
+                  return (
+                    <label
+                      key={item.task}
+                      className="flex items-center justify-between gap-3 px-3 py-2.5 cursor-pointer hover:bg-surface-soft transition-colors"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-caption font-medium text-ink truncate">{item.task}</p>
+                        <p className="text-[11px] text-muted">{item.interval}</p>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => {
+                          setCheckedItems((prev) =>
+                            isChecked ? prev.filter((t) => t !== item.task) : [...prev, item.task]
+                          );
+                        }}
+                        className="w-4 h-4 rounded-sm accent-ink shrink-0 cursor-pointer"
+                      />
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           {/* Progressive Disclosure (Accordion for optional fields) */}
           <div className="pt-1">
             <button
@@ -161,7 +222,7 @@ export default function QuickLogModal({ isOpen, onClose, taskInfo, currentVehicl
               >
                 <path d="m9 18 6-6-6-6"/>
               </svg>
-              <span>{showDetails ? 'Sembunyikan catatan tambahan' : '+ Tambah bengkel & catatan (opsional)'}</span>
+              <span>{showDetails ? 'Sembunyikan catatan tambahan' : 'Tambah bengkel & catatan (opsional)'}</span>
             </button>
 
             {showDetails && (

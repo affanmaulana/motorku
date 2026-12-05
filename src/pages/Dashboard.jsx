@@ -258,6 +258,20 @@ export default function Dashboard() {
         onLogClick={(taskInfo) => setActiveTaskForLog(taskInfo)}
       />
 
+      <button
+        type="button"
+        onClick={() => {
+          localStorage.setItem('motorkuData', JSON.stringify({
+            type: vehicle.type,
+            km: vehicle.currentKm
+          }));
+          navigate('/detail');
+        }}
+        className="w-full btn-secondary"
+      >
+        Lihat Jadwal Servis Lengkap →
+      </button>
+
       {/* Smart Service Bundling Card (Phase 2) */}
       {(() => {
         const bundle = evaluateSmartBundling(vehicle);
@@ -295,6 +309,7 @@ export default function Dashboard() {
         onClose={() => setActiveTaskForLog(null)}
         taskInfo={activeTaskForLog}
         currentVehicleKm={vehicle.currentKm}
+        vehicleType={vehicle.type}
         onSave={handleSaveLog}
         onDelete={deleteServiceLog}
       />
